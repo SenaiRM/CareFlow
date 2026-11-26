@@ -3,33 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Santa Casa | PTI Multiprofissional</title>
+    <title>CareFlow | PTI Multiprofissional</title>
+    <link rel="icon" type="image/png" href="./assets/favicon.png" />
+    <link rel="apple-touch-icon" href="./assets/careflow-logo.png" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
+    <a class="skip-link" href="#main-content">Ir para o conteúdo</a>
     <div class="app-shell">
-      <aside class="sidebar">
-        <div class="brand"><div class="brand-mark">SC</div><div><strong>Santa Casa</strong><span>PTI Multiprofissional</span></div></div>
-        <nav class="nav" aria-label="Navegacao principal">
-          <button class="nav-item active" data-view="dashboard">Painel</button><button class="nav-item" data-view="patients">Pacientes</button><button class="nav-item" data-view="plan">PTI</button><button class="nav-item" data-view="handoff">Plantao</button><button class="nav-item" data-view="reports">Indicadores</button><button class="nav-item" data-view="users">Usuarios</button>
+      <header class="app-header">
+        <div class="brand"><img class="brand-mark brand-logo" src="./assets/careflow-logo.png" alt="Logo CareFlow" /><div><strong>CareFlow</strong><span>Gestão de PTI</span></div></div>
+        <nav class="nav" aria-label="Navegação principal">
+          <button class="nav-item active" data-view="dashboard" aria-current="page">Painel</button><button class="nav-item" data-view="patients">Pacientes</button><button class="nav-item" data-view="plan">PTI</button><button class="nav-item" data-view="handoff">Plantão</button><button class="nav-item" data-view="reports">Indicadores</button><button class="nav-item" data-view="users">Usuários</button>
         </nav>
-        <div class="session-card"><span id="session-label">Modo atual</span><strong id="session-mode">Demonstracao</strong><small id="session-note">Dados ficticios</small></div>
-      </aside>
-      <main class="main">
-        <header class="topbar"><div><p class="eyebrow">Processo de visita multiprofissional</p><h1 id="view-title">Painel assistencial</h1></div><div class="top-actions"><label class="search"><span>Buscar</span><input id="search-input" type="search" placeholder="Paciente, leito ou diagnostico" /></label><button class="primary-action" id="new-plan-btn">Novo PTI</button></div></header>
-        <section class="view active" id="dashboard"><div class="metric-grid"><article class="metric"><span>PTIs atualizados</span><strong>84%</strong><small>+9% vs. semana anterior</small></article><article class="metric"><span>Visitas no prazo</span><strong>71%</strong><small>Enfermaria 2x/semana, UTI diaria</small></article><article class="metric"><span>Metas atingidas</span><strong>63%</strong><small>24 metas encerradas</small></article><article class="metric urgent"><span>Pendencias de alta</span><strong>12</strong><small>Em acompanhamento</small></article></div><div class="content-grid"><section class="panel"><div class="panel-heading"><h2>Prioridades do dia</h2><button class="ghost-action" data-view-target="patients">Ver lista</button></div><div id="priority-list" class="priority-list"></div></section><section class="panel"><div class="panel-heading"><h2>Agenda multiprofissional</h2><span class="tag">Hoje</span></div><div class="timeline"><div><time>08:00</time><strong>Reuniao rapida</strong><span>Alinhamento de casos prioritarios</span></div><div><time>08:30</time><strong>Visita beira leito</strong><span>Enfermaria e UTI</span></div><div><time>13:00</time><strong>Passagem de plantao</strong><span>Metas e pendencias</span></div></div></section></div></section>
-        <section class="view" id="patients"><div class="toolbar"><div class="segmented"><button class="segment active" data-unit="Todos">Todos</button><button class="segment" data-unit="Enfermaria">Enfermaria</button><button class="segment" data-unit="UTI">UTI</button></div><button class="secondary-action" id="sort-risk">Ordenar por risco</button></div><div class="table-wrap"><table><thead><tr><th>Paciente</th><th>Unidade</th><th>Leito</th><th>Diagnostico</th><th>PTI</th><th>Proxima revisao</th><th></th></tr></thead><tbody id="patient-table"></tbody></table></div></section>
-        <section class="view" id="plan"><div class="plan-layout"><aside class="patient-summary"><div class="avatar">JM</div><h2 id="patient-name">Joao Martins</h2><p id="patient-meta">68 anos - Leito 214 - Enfermaria</p><dl><div><dt>Diagnostico</dt><dd id="patient-diagnosis">Pneumonia comunitaria</dd></div><div><dt>Responsavel clinico</dt><dd>Dra. Natalia Rocha</dd></div></dl><button class="secondary-action full" id="communicate-btn">Registrar ciencia familiar</button></aside><div class="plan-workspace"><div class="tabs"><button class="tab active" data-tab="goals">Meta terapeutica</button><button class="tab" data-tab="ward">Eixos assistenciais</button><button class="tab" data-tab="icu">UTI 7 dias</button><button class="tab" data-tab="discharge">Plano de alta</button><button class="tab" data-tab="review">Revisao</button></div><div class="tab-panel active" id="goals"><div class="panel-heading"><h2>Metas terapeuticas</h2><button class="primary-action small" id="add-goal">Adicionar meta</button></div><div id="goals-list" class="goals-list"></div></div><div class="tab-panel" id="ward"><div id="axis-grid" class="axis-grid"></div></div><div class="tab-panel" id="icu"><div id="icu-grid" class="icu-grid"></div></div><div class="tab-panel" id="discharge"><div class="form-grid"><label>Previsao de alta<input type="date" /></label><label>Cuidador/familia<input /></label><label class="wide">Pendencias<textarea></textarea></label></div></div><div class="tab-panel" id="review"><div class="review-grid"><article><h3>Revisao formal</h3><label>Data<input type="date" /></label><label>Motivo<textarea></textarea></label></article><article><h3>Assinaturas multiprofissionais</h3><div id="signature-list" class="signature-list"></div></article></div></div></div></div></section>
-        <section class="view" id="handoff"><div id="handoff-board" class="handoff-board"></div></section>
-        <section class="view" id="reports"><div class="report-grid"><article class="panel"><h2>Distribuicao das metas</h2><div class="bars"><div style="--value:63%"><span>Atingidas</span><strong>63%</strong></div><div style="--value:24%"><span>Parciais</span><strong>24%</strong></div><div style="--value:13%"><span>Nao atingidas</span><strong>13%</strong></div></div></article><article class="panel"><h2>Indicadores correlatos</h2><p>Dados demonstrativos.</p></article></div></section>
-        <section class="view" id="users"><div class="content-grid"><section class="panel"><h2>Profissionais</h2><div id="users-list" class="users-list"></div></section><section class="panel"><h2>Politicas de acesso</h2><div class="check-list"><label><input type="checkbox" checked /> Auditoria de acessos</label><label><input type="checkbox" checked /> Aprovacao de gestor</label></div></section></div></section>
-      </main>
-    </div>
-    <div class="auth-control" id="auth-control">
-      <button class="ghost-action" id="auth-toggle">Entrar</button>
+        <div class="session-area"><div class="session-card"><span id="session-label">Modo atual</span><strong id="session-mode">Demonstração</strong><small id="session-note">Dados fictícios</small></div>
+<div class="auth-control" id="auth-control">
+      <button class="secondary-action" id="auth-toggle" aria-expanded="false" aria-controls="auth-form">Entrar</button>
       <form class="auth-form hidden" id="auth-form">
         <div class="auth-heading">
-          <strong id="auth-title">Acessar o PTI</strong>
+          <img class="auth-logo" src="./assets/careflow-logo.png" alt="" />
+          <strong id="auth-title">Acessar o CareFlow</strong>
           <small id="auth-description">Use seu e-mail institucional.</small>
         </div>
         <label class="signup-only hidden">Nome completo<input id="auth-name" autocomplete="name" /></label>
@@ -38,14 +31,14 @@
             <option value="medico">Medicina</option>
             <option value="enfermagem">Enfermagem</option>
             <option value="fisioterapia">Fisioterapia</option>
-            <option value="nutricao">Nutricao</option>
+            <option value="nutricao">Nutrição</option>
             <option value="psicologia">Psicologia</option>
-            <option value="assistencia_social">Assistencia social</option>
-            <option value="farmacia">Farmacia</option>
+            <option value="assistencia_social">Assistência social</option>
+            <option value="farmacia">Farmácia</option>
             <option value="fonoaudiologia">Fonoaudiologia</option>
             <option value="terapia_ocupacional">Terapia ocupacional</option>
             <option value="odontologia">Odontologia</option>
-            <option value="gestao">Gestao</option>
+            <option value="gestao">Gestão</option>
           </select>
         </label>
         <label>E-mail<input id="auth-email" type="email" autocomplete="username" required /></label>
@@ -53,6 +46,18 @@
         <button class="primary-action" id="auth-submit" type="submit">Entrar</button>
         <button class="ghost-action auth-mode-toggle" id="auth-mode-toggle" type="button">Criar uma conta</button>
       </form>
+    </div>
+        </div>
+      </header>
+      <main class="main" id="main-content" tabindex="-1">
+        <header class="topbar"><div><p class="eyebrow">Visita multiprofissional</p><h1 id="view-title">Painel assistencial</h1></div><div class="top-actions"><button class="primary-action" id="new-plan-btn" hidden>Novo PTI</button></div></header>
+        <section class="view active" id="dashboard"><div class="metric-grid"><article class="metric"><span>PTIs atualizados</span><strong>84%</strong><small>+9% em relação à semana anterior</small></article><article class="metric"><span>Visitas no prazo</span><strong>71%</strong><small>Enfermaria: 2 vezes por semana. UTI: diariamente.</small></article><article class="metric"><span>Metas atingidas</span><strong>63%</strong><small>24 metas encerradas</small></article><article class="metric urgent"><span>Pendências de alta</span><strong>12</strong><small>Em acompanhamento</small></article></div><div class="content-grid"><section class="panel"><div class="panel-heading"><h2>Prioridades do dia</h2><button class="ghost-action" data-view-target="patients">Ver pacientes</button></div><div id="priority-list" class="priority-list"></div></section><section class="panel"><div class="panel-heading"><h2>Agenda multiprofissional</h2><span class="tag">Hoje</span></div><div class="timeline"><div><time>08:00</time><strong>Reunião rápida</strong><span>Alinhamento de casos prioritários</span></div><div><time>08:30</time><strong>Visita à beira do leito</strong><span>Enfermaria e UTI</span></div><div><time>13:00</time><strong>Passagem de plantão</strong><span>Metas e pendências</span></div></div></section></div></section>
+        <section class="view" id="patients"><div class="toolbar"><div class="segmented"><button class="segment active" data-unit="Todos" aria-pressed="true">Todos</button><button class="segment" data-unit="Enfermaria" aria-pressed="false">Enfermaria</button><button class="segment" data-unit="UTI" aria-pressed="false">UTI</button></div><div class="toolbar-actions"><label class="search"><span>Buscar</span><input id="search-input" type="search" placeholder="Paciente, leito ou diagnóstico" /></label><button class="secondary-action" id="sort-risk" aria-pressed="false">Ordenar por risco</button></div></div><div class="table-wrap"><table><thead><tr><th>Paciente</th><th>Unidade</th><th>Leito</th><th>Diagnóstico</th><th>PTI</th><th>Próxima revisão</th><th><span class="sr-only">Ações</span></th></tr></thead><tbody id="patient-table"></tbody></table></div></section>
+        <section class="view" id="plan"><div class="plan-layout"><aside class="patient-summary"><div class="avatar">JM</div><h2 id="patient-name">João Martins</h2><p id="patient-meta">68 anos - Leito 214 - Enfermaria</p><dl><div><dt>Diagnóstico</dt><dd id="patient-diagnosis">Pneumonia comunitária</dd></div><div><dt>Responsável clínico</dt><dd>Dra. Natália Rocha</dd></div></dl><button class="secondary-action full" id="communicate-btn">Registrar ciência familiar</button></aside><div class="plan-workspace"><div class="tabs"><button class="tab active" data-tab="goals" aria-controls="goals" aria-pressed="true">Metas terapêuticas</button><button class="tab" data-tab="ward" aria-controls="ward" aria-pressed="false">Eixos assistenciais</button><button class="tab" data-tab="icu" aria-controls="icu" aria-pressed="false">UTI: 7 dias</button><button class="tab" data-tab="discharge" aria-controls="discharge" aria-pressed="false">Plano de alta</button><button class="tab" data-tab="review" aria-controls="review" aria-pressed="false">Revisão</button></div><div class="tab-panel active" id="goals"><div class="panel-heading"><h2>Metas terapêuticas</h2><button class="primary-action small" id="add-goal">Adicionar meta</button></div><div id="goals-list" class="goals-list"></div></div><div class="tab-panel" id="ward"><h2>Eixos assistenciais</h2><div id="axis-grid" class="axis-grid"></div></div><div class="tab-panel" id="icu"><h2>Planejamento da UTI: 7 dias</h2><div id="icu-grid" class="icu-grid"></div></div><div class="tab-panel" id="discharge"><h2>Plano de alta</h2><form id="discharge-form"><div class="form-grid"><label>Previsão de alta<input id="discharge-date" type="date" /></label><label>Cuidador ou familiar de referência<input id="discharge-caregiver" /></label><label class="wide">Pendências para a alta<textarea id="discharge-pending"></textarea></label><label class="wide">Recursos de apoio<textarea id="discharge-resources"></textarea></label></div><div class="form-actions"><button class="primary-action" id="save-discharge" type="submit">Salvar plano de alta</button><button class="secondary-action hidden" id="reload-discharge" type="button">Tentar novamente</button><span id="discharge-status" role="status" aria-live="polite"></span></div></form></div><div class="tab-panel" id="review"><div class="review-grid"><article><h3>Revisão formal</h3><label>Data<input type="date" /></label><label>Motivo<textarea></textarea></label></article><article><h3>Assinaturas multiprofissionais</h3><div id="signature-list" class="signature-list"></div></article></div></div></div></div></section>
+        <section class="view" id="handoff"><div id="handoff-board" class="handoff-board"></div></section>
+        <section class="view" id="reports"><div class="report-grid"><article class="panel"><h2>Distribuição das metas</h2><div class="bars"><div style="--value:63%"><span>Atingidas</span><strong>63%</strong></div><div style="--value:24%"><span>Parcialmente atingidas</span><strong>24%</strong></div><div style="--value:13%"><span>Não atingidas</span><strong>13%</strong></div></div></article><article class="panel"><h2>Indicadores correlatos</h2><p>Dados demonstrativos.</p></article></div></section>
+        <section class="view" id="users"><div class="content-grid"><section class="panel"><h2>Profissionais</h2><div id="users-list" class="users-list"></div></section><section class="panel"><h2>Políticas de acesso</h2><div class="check-list"><label><input type="checkbox" checked /> Auditoria de acessos</label><label><input type="checkbox" checked /> Aprovação de gestor</label></div></section></div></section>
+      </main>
     </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

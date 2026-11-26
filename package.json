@@ -1,5 +1,5 @@
 {
-  "name": "pti-multiprofissional",
+  "name": "careflow",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -7,7 +7,8 @@
     "dev": "C:/Progra~1/nodejs/node.exe server.js",
     "start": "C:/Progra~1/nodejs/node.exe server.js",
     "build": "C:/Progra~1/nodejs/node.exe --check app.js && C:/Progra~1/nodejs/node.exe --check server.js",
-    "preview": "C:/Progra~1/nodejs/node.exe server.js"
+    "preview": "C:/Progra~1/nodejs/node.exe server.js",
+    "test": "C:/Progra~1/nodejs/node.exe --test tests/audit.test.js tests/discharge.test.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.4",

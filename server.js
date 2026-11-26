@@ -28,12 +28,12 @@ createServer((request, response) => {
   const file = resolveRequest(request.url || "/");
   if (!file || !existsSync(file)) {
     response.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
-    response.end("Nao encontrado");
+    response.end("Não encontrado");
     return;
   }
 
   response.writeHead(200, { "content-type": types[extname(file)] || "application/octet-stream" });
   createReadStream(file).pipe(response);
 }).listen(port, () => {
-  console.log(`PTI app rodando em http://127.0.0.1:${port}`);
+  console.log(`CareFlow rodando em http://127.0.0.1:${port}`);
 });

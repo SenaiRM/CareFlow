@@ -11,15 +11,15 @@ const demoPatients = [
   {
     id: 1,
     initials: "JM",
-    name: "Joao Martins",
+    name: "João Martins",
     age: 68,
     unit: "Enfermaria",
     bed: "214",
-    diagnosis: "Pneumonia comunitaria",
-    pti: "Atualizado",
+    diagnosis: "Pneumonia comunitária",
+    pti: "Ativo",
     review: "10/07/2026",
     risk: 2,
-    priority: "Oxigenio domiciliar em avaliacao"
+    priority: "Oxigênio domiciliar em avaliação"
   },
   {
     id: 2,
@@ -28,8 +28,8 @@ const demoPatients = [
     age: 54,
     unit: "UTI",
     bed: "UTI 02",
-    diagnosis: "Sepse urinaria",
-    pti: "Revisao hoje",
+    diagnosis: "Sepse urinária",
+    pti: "Em revisão",
     review: "06/07/2026",
     risk: 5,
     priority: "Ciclo de 7 dias encerra hoje"
@@ -41,11 +41,11 @@ const demoPatients = [
     age: 72,
     unit: "Enfermaria",
     bed: "119",
-    diagnosis: "Pos-operatorio abdominal",
+    diagnosis: "Pós-operatório abdominal",
     pti: "Pendente",
     review: "07/07/2026",
     risk: 4,
-    priority: "Dor e mobilizacao reduzida"
+    priority: "Dor e mobilização reduzida"
   },
   {
     id: 4,
@@ -54,53 +54,53 @@ const demoPatients = [
     age: 61,
     unit: "UTI",
     bed: "UTI 07",
-    diagnosis: "Insuficiencia respiratoria",
-    pti: "Atualizado",
+    diagnosis: "Insuficiência respiratória",
+    pti: "Ativo",
     review: "09/07/2026",
     risk: 3,
-    priority: "Desmame ventilatorio progressivo"
+    priority: "Desmame ventilatório progressivo"
   }
 ];
 
 const demoGoals = [
   {
-    title: "Manter saturacao acima de 94% em ar ambiente",
+    title: "Manter saturação acima de 94% em ar ambiente",
     owner: "Fisioterapia",
     due: "2026-07-10",
     status: "Parcialmente atingida",
-    detail: "Nova data obrigatoria quando a meta fica parcial."
+    detail: "Nova data obrigatória quando a meta fica parcial."
   },
   {
-    title: "Paciente e familia orientados sobre sinais de alerta",
+    title: "Paciente e família orientados sobre sinais de alerta",
     owner: "Enfermagem",
     due: "2026-07-08",
     status: "Atingida",
-    detail: "Registrar data de encerramento e evidencia de comunicacao."
+    detail: "Registrar data de encerramento e evidência de comunicação."
   },
   {
     title: "Definir plano nutricional para alta",
-    owner: "Nutricao",
+    owner: "Nutrição",
     due: "2026-07-09",
-    status: "Nao atingida",
-    detail: "Nova meta e novo prazo serao exigidos."
+    status: "Não atingida",
+    detail: "Nova meta e novo prazo serão exigidos."
   }
 ];
 
 const axes = [
-  ["Acolhimento e Escuta", ["Escuta ativa do paciente e familia", "Registro de preferencias e preocupacoes"]],
-  ["Educacao em Saude", ["Orientacao sobre diagnostico", "Sinais de alerta e cuidados domiciliares"]],
-  ["Mobilizacao e Funcionalidade", ["Plano de marcha assistida", "Prevencao de quedas"]],
-  ["Suporte Emocional e Espiritual", ["Triagem de sofrimento emocional", "Acionar psicologia conforme necessidade"]],
-  ["Articulacao e Continuidade", ["Contato com cuidador", "Organizacao de retorno e rede de apoio"]]
+  ["Acolhimento e escuta", ["Escuta ativa do paciente e da família", "Registro de preferências e preocupações"]],
+  ["Educação em saúde", ["Orientação sobre o diagnóstico", "Sinais de alerta e cuidados domiciliares"]],
+  ["Mobilização e funcionalidade", ["Plano de marcha assistida", "Prevenção de quedas"]],
+  ["Suporte emocional e espiritual", ["Triagem de sofrimento emocional", "Acionar psicologia conforme a necessidade"]],
+  ["Articulação e continuidade", ["Contato com cuidador", "Organização de retorno e rede de apoio"]]
 ];
 
-const signatures = ["Medico", "Enfermagem", "Fisioterapia", "Nutricao", "Psicologia", "Farmacia"];
+const signatures = ["Medicina", "Enfermagem", "Fisioterapia", "Nutrição", "Psicologia", "Farmácia"];
 
 const demoProfiles = [
   { id: "demo-1", name: "Carla Mendes", category: "Enfermagem", status: "aprovado", unit: "Enfermaria Norte" },
-  { id: "demo-2", name: "Natalia Rocha", category: "Medicina", status: "aprovado", unit: "UTI 2" },
+  { id: "demo-2", name: "Natália Rocha", category: "Medicina", status: "aprovado", unit: "UTI 2" },
   { id: "demo-3", name: "Bruno Vieira", category: "Fisioterapia", status: "pendente", unit: "Enfermaria Norte" },
-  { id: "demo-4", name: "Patricia Gomes", category: "Farmacia", status: "ativo", unit: "UTI" }
+  { id: "demo-4", name: "Patrícia Gomes", category: "Farmácia", status: "ativo", unit: "UTI" }
 ];
 
 let profiles = [...demoProfiles];
@@ -112,6 +112,12 @@ let goals = [...demoGoals];
 let currentUnit = "Todos";
 let sortedByRisk = false;
 let currentPatient = patients[0];
+const demoDischargePlans = new Map();
+let dischargeRequestId = 0;
+let dischargeLoading = false;
+let dischargeSaving = false;
+let dischargeLoadFailed = false;
+let dischargeExists = false;
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -144,9 +150,9 @@ function formatDate(date) {
 
 function planStatusLabel(status) {
   return {
-    ativo: "Atualizado",
-    em_revisao: "Revisao hoje",
-    rascunho: "Pendente",
+    ativo: "Ativo",
+    em_revisao: "Em revisão",
+    rascunho: "Rascunho",
     encerrado: "Encerrado",
     cancelado: "Cancelado"
   }[status] || "Pendente";
@@ -157,7 +163,7 @@ function goalStatusLabel(status) {
     pendente: "Pendente",
     atingida: "Atingida",
     parcialmente_atingida: "Parcialmente atingida",
-    nao_atingida: "Nao atingida"
+    nao_atingida: "Não atingida"
   }[status] || status;
 }
 
@@ -166,14 +172,14 @@ function categoryLabel(category) {
     medico: "Medicina",
     enfermagem: "Enfermagem",
     fisioterapia: "Fisioterapia",
-    nutricao: "Nutricao",
+    nutricao: "Nutrição",
     psicologia: "Psicologia",
-    assistencia_social: "Assistencia social",
-    farmacia: "Farmacia",
+    assistencia_social: "Assistência social",
+    farmacia: "Farmácia",
     fonoaudiologia: "Fonoaudiologia",
     terapia_ocupacional: "Terapia ocupacional",
     odontologia: "Odontologia",
-    gestao: "Gestao",
+    gestao: "Gestão",
     administrador: "Administrador"
   }[category] || category || "-";
 }
@@ -200,31 +206,41 @@ function showToast(message) {
 
 function setView(view) {
   $$(".view").forEach((item) => item.classList.toggle("active", item.id === view));
-  $$(".nav-item").forEach((item) => item.classList.toggle("active", item.dataset.view === view));
+  $$(".nav-item").forEach((item) => {
+    const active = item.dataset.view === view;
+    item.classList.toggle("active", active);
+    if (active) item.setAttribute("aria-current", "page");
+    else item.removeAttribute("aria-current");
+  });
   const titles = {
     dashboard: "Painel assistencial",
     patients: "Pacientes internados",
-    plan: "Plano terapeutico individual",
-    handoff: "Passagem de plantao",
-    reports: "Indicadores e relatorios",
-    users: "Usuarios e acessos"
+    plan: "Plano terapêutico individual",
+    handoff: "Passagem de plantão",
+    reports: "Indicadores e relatórios",
+    users: "Usuários e acessos"
   };
   $("#view-title").textContent = titles[view];
+  $("#new-plan-btn").hidden = view !== "plan";
 }
 
 function statusClass(status) {
-  if (status === "Atualizado" || status === "Encerrado") return "updated";
-  if (status === "Revisao hoje") return "review";
-  return "delayed";
+  if (status === "Ativo") return "updated";
+  if (["Em revisão", "Pendente", "Rascunho"].includes(status)) return "review";
+  return "neutral";
+}
+
+function normalizeSearchText(value) {
+  return String(value ?? "").normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("pt-BR").trim();
 }
 
 function filteredPatients() {
-  const term = $("#search-input").value.trim().toLowerCase();
+  const term = normalizeSearchText($("#search-input").value);
   let list = patients.filter((patient) => currentUnit === "Todos" || patient.unit === currentUnit);
   if (term) {
     list = list.filter((patient) =>
       [patient.name, patient.bed, patient.diagnosis, patient.unit].some((value) =>
-        String(value || "").toLowerCase().includes(term)
+        normalizeSearchText(value).includes(term)
       )
     );
   }
@@ -247,14 +263,16 @@ function renderPatients() {
         </tr>
       `
     )
-    .join("");
+    .join("") || '<tr><td colspan="7" class="empty-state">Nenhum paciente encontrado.</td></tr>';
 
   $$(".open-plan").forEach((button) => {
     button.addEventListener("click", async () => {
       currentPatient = patients.find((patient) => String(patient.id) === String(button.dataset.id));
       renderPatientSummary();
-      await loadGoalsForCurrentPatient();
+      const goalLoad = loadGoalsForCurrentPatient();
+      const dischargeLoad = loadDischargeForCurrentPatient();
       setView("plan");
+      await Promise.all([goalLoad, dischargeLoad]);
     });
   });
 }
@@ -268,7 +286,7 @@ function renderPriorities() {
       (patient) => `
         <div class="priority-item">
           <div><strong>${escapeHtml(patient.name)}</strong><span>${escapeHtml(patient.bed)} - ${escapeHtml(patient.priority)}</span></div>
-          <span class="tag ${patient.risk > 4 ? "high" : patient.risk > 2 ? "warn" : "ok"}">${escapeHtml(patient.unit)}</span>
+          <span class="tag">${escapeHtml(patient.unit)}</span>
         </div>
       `
     )
@@ -276,11 +294,144 @@ function renderPriorities() {
 }
 
 function renderPatientSummary() {
-  if (!currentPatient) return;
+  if (!currentPatient) {
+    $("#patient-name").textContent = "Nenhum paciente selecionado";
+    $("#patient-meta").textContent = "";
+    $("#patient-diagnosis").textContent = "";
+    $(".avatar").textContent = "";
+    return;
+  }
   $("#patient-name").textContent = currentPatient.name;
-  $("#patient-meta").textContent = `${currentPatient.age ?? "-"} anos - Leito ${currentPatient.bed} - ${currentPatient.unit}`;
+  $("#patient-meta").textContent = `${currentPatient.age ?? "-"} anos · Leito ${currentPatient.bed} · ${currentPatient.unit}`;
   $("#patient-diagnosis").textContent = currentPatient.diagnosis;
   $(".avatar").textContent = currentPatient.initials;
+}
+
+function emptyDischargePlan() {
+  return {
+    expected_discharge_date: "",
+    caregiver_reference: "",
+    pending_items: "",
+    support_resources: ""
+  };
+}
+
+function renderDischargePlan(plan = emptyDischargePlan()) {
+  $("#discharge-date").value = plan.expected_discharge_date || "";
+  $("#discharge-caregiver").value = plan.caregiver_reference || "";
+  $("#discharge-pending").value = plan.pending_items || "";
+  $("#discharge-resources").value = plan.support_resources || "";
+  updateDischargeControls();
+}
+
+function updateDischargeControls() {
+  const editable = Boolean(currentPatient) && (!session || Boolean(currentPatient.planId))
+    && !dischargeLoading && !dischargeSaving && !dischargeLoadFailed;
+  $$("#discharge-form input, #discharge-form textarea").forEach((field) => { field.disabled = !editable; });
+  $("#save-discharge").disabled = !editable;
+  $("#reload-discharge").classList.toggle("hidden", !dischargeLoadFailed);
+}
+
+function setDischargeStatus(message) {
+  $("#discharge-status").textContent = message;
+}
+
+function readDischargeForm() {
+  return {
+    expected_discharge_date: $("#discharge-date").value || null,
+    caregiver_reference: $("#discharge-caregiver").value.trim() || null,
+    pending_items: $("#discharge-pending").value.trim() || null,
+    support_resources: $("#discharge-resources").value.trim() || null
+  };
+}
+
+async function loadDischargeForCurrentPatient() {
+  const requestId = ++dischargeRequestId;
+  const requestSession = session;
+  const patientId = currentPatient?.id;
+  const planId = currentPatient?.planId;
+  dischargeLoadFailed = false;
+  dischargeExists = false;
+  dischargeLoading = Boolean(requestSession && planId);
+  renderDischargePlan();
+
+  if (!currentPatient) {
+    setDischargeStatus("Selecione um paciente para ver o plano de alta.");
+    return;
+  }
+  if (!requestSession || !supabaseClient) {
+    const saved = demoDischargePlans.get(patientId);
+    dischargeExists = Boolean(saved);
+    renderDischargePlan(saved);
+    setDischargeStatus(saved ? "Salvo nesta demonstração." : "Dados demonstrativos; nada será enviado ao Supabase.");
+    return;
+  }
+  if (!planId) {
+    setDischargeStatus("Este paciente ainda não possui um PTI.");
+    return;
+  }
+
+  setDischargeStatus("Carregando plano de alta...");
+  let data;
+  let error;
+  try {
+    ({ data, error } = await supabaseClient.rpc("pti_get_discharge_plan", { p_plan_id: planId }));
+  } catch (requestError) {
+    error = requestError;
+  }
+  if (requestId !== dischargeRequestId || session !== requestSession || currentPatient?.planId !== planId) return;
+  dischargeLoading = false;
+  if (error) {
+    dischargeLoadFailed = true;
+    updateDischargeControls();
+    setDischargeStatus("Não foi possível carregar: " + error.message);
+    return;
+  }
+  dischargeExists = Boolean(data);
+  renderDischargePlan(data || emptyDischargePlan());
+  setDischargeStatus(data ? "Plano de alta carregado." : "Plano de alta ainda não preenchido.");
+}
+
+async function saveDischargePlan() {
+  if (!currentPatient || dischargeLoading || dischargeSaving || dischargeLoadFailed) return;
+  const values = readDischargeForm();
+  if (!dischargeExists && Object.values(values).every((value) => value === null)) {
+    setDischargeStatus("Preencha ao menos um campo antes de salvar.");
+    return;
+  }
+  if (!session || !supabaseClient) {
+    demoDischargePlans.set(currentPatient.id, values);
+    dischargeExists = true;
+    setDischargeStatus("Salvo apenas nesta demonstração.");
+    return;
+  }
+  if (!currentPatient.planId) return;
+
+  const requestSession = session;
+  const planId = currentPatient.planId;
+  dischargeSaving = true;
+  updateDischargeControls();
+  setDischargeStatus("Salvando plano de alta...");
+  try {
+    const { data, error } = await supabaseClient.from("discharge_plans")
+      .upsert({ ...values, plan_id: planId, updated_at: new Date().toISOString() }, { onConflict: "plan_id" })
+      .select("id,plan_id")
+      .single();
+    if (session !== requestSession || currentPatient?.planId !== planId) return;
+    if (error || !data || data.plan_id !== planId) {
+      setDischargeStatus("Não foi possível salvar: " + (error?.message || "registro não confirmado."));
+      return;
+    }
+    dischargeExists = true;
+    setDischargeStatus("Plano de alta salvo no Supabase.");
+  } catch (error) {
+    if (session === requestSession && currentPatient?.planId === planId) {
+      setDischargeStatus("Não foi possível salvar: " + error.message);
+    }
+  } finally {
+    dischargeSaving = false;
+    updateDischargeControls();
+  }
 }
 
 function requiredFieldForStatus(status) {
@@ -300,18 +451,18 @@ function renderGoals() {
               <h3>${escapeHtml(goal.title)}</h3>
               <p>${escapeHtml(goal.detail)}</p>
             </div>
-            <span class="tag ${goal.status === "Atingida" ? "ok" : goal.status === "Nao atingida" ? "high" : "warn"}">${escapeHtml(goal.status)}</span>
+            <span class="tag ${goal.status === "Atingida" ? "ok" : goal.status === "Não atingida" ? "high" : "warn"}">${escapeHtml(goal.status)}</span>
           </div>
           <div class="goal-fields">
-            <label>Responsavel<input value="${escapeHtml(goal.owner)}"></label>
+            <label>Responsável<input value="${escapeHtml(goal.owner)}"></label>
             <label>Prazo<input type="date" value="${escapeHtml(goal.due || "")}"></label>
-            <label>Status
+            <label>Situação
               <select class="goal-status" data-index="${index}">
-                ${["Pendente", "Atingida", "Parcialmente atingida", "Nao atingida"].map((status) => `<option ${status === goal.status ? "selected" : ""}>${status}</option>`).join("")}
+                ${["Pendente", "Atingida", "Parcialmente atingida", "Não atingida"].map((status) => `<option ${status === goal.status ? "selected" : ""}>${status}</option>`).join("")}
               </select>
             </label>
             ${requiredFieldForStatus(goal.status)}
-            <label class="wide">Justificativa / evolucao<textarea>Paciente em acompanhamento multiprofissional. Registro mantem autor, data e hora para auditoria.</textarea></label>
+            <label class="wide">Justificativa e evolução<textarea>Paciente em acompanhamento multiprofissional. Registro mantém autor, data e hora para auditoria.</textarea></label>
           </div>
         </article>
       `
@@ -322,7 +473,7 @@ function renderGoals() {
     select.addEventListener("change", () => {
       goals[Number(select.dataset.index)].status = select.value;
       renderGoals();
-      showToast("Campo obrigatorio atualizado conforme o status da meta.");
+      showToast("Campo obrigatório atualizado conforme o status da meta.");
     });
   });
 }
@@ -346,8 +497,8 @@ function renderIcu() {
     return `
       <article class="icu-day">
         <h3>Dia ${day}</h3>
-        <label>Meta / conduta<textarea>${day === 1 ? "Controle infeccioso e estabilidade hemodinamica." : "Revisar condutas, exames e resposta clinica."}</textarea></label>
-        <label>Revisao diaria<input value="${day < 4 ? "Registrada" : "Pendente"}"></label>
+        <label>Meta e conduta<textarea>${day === 1 ? "Controle infeccioso e estabilidade hemodinâmica." : "Revisar condutas, exames e resposta clínica."}</textarea></label>
+        <label>Revisão diária<input value="${day < 4 ? "Registrada" : "Pendente"}"></label>
       </article>
     `;
   }).join("");
@@ -366,12 +517,12 @@ function renderHandoff() {
         <article class="handoff-card">
           <div class="panel-heading">
             <h3>${escapeHtml(patient.name)}</h3>
-            <span class="tag ${patient.unit === "UTI" ? "warn" : "ok"}">${escapeHtml(patient.bed)}</span>
+            <span class="tag">Leito ${escapeHtml(patient.bed)}</span>
           </div>
           <ul>
             <li>Meta do dia: ${escapeHtml(patient.priority)}</li>
             <li>PTI: ${escapeHtml(patient.pti)}</li>
-            <li>Proxima revisao: ${escapeHtml(patient.review)}</li>
+            <li>Próxima revisão: ${escapeHtml(patient.review)}</li>
           </ul>
         </article>
       `
@@ -397,7 +548,7 @@ function renderUsers() {
         <div class="priority-item">
           <div><strong>${escapeHtml(profile.name)}</strong><span>${escapeHtml(profile.category)} - ${escapeHtml(profile.unit)}</span></div>
           <div class="user-actions">
-            <span class="tag ${pending ? "warn" : "ok"}">${escapeHtml(profileStatusLabel(profile.status))}</span>
+            <span class="tag ${pending ? "warn" : ["aprovado", "ativo"].includes(profile.status) ? "ok" : "neutral"}">${escapeHtml(profileStatusLabel(profile.status))}</span>
             ${unitSelect}
             ${approveButton}
           </div>
@@ -429,7 +580,7 @@ function normalizePatient(patient, index) {
     pti: plan ? planStatusLabel(plan.status) : "Pendente",
     review: formatDate(plan?.start_date),
     risk: plan?.status === "em_revisao" ? 5 : isUti ? 4 : Math.max(2, 4 - index),
-    priority: isUti ? "Revisar ciclo de 7 dias e pendencias criticas" : "Revisar PTI e pendencias assistenciais"
+    priority: isUti ? "Revisar ciclo de 7 dias e pendências críticas" : "Revisar PTI e pendências assistenciais"
   };
 }
 
@@ -449,11 +600,12 @@ function updateAuthUi() {
   const form = $("#auth-form");
   if (!supabaseClient) {
     $("#session-label").textContent = "Modo atual";
-    $("#session-mode").textContent = "Demonstracao";
-    $("#session-note").textContent = "Cliente Supabase indisponivel";
-    toggle.textContent = "Supabase indisponivel";
+    $("#session-mode").textContent = "Demonstração";
+    $("#session-note").textContent = "Dados fictícios";
+    toggle.textContent = "Acesso indisponível";
     toggle.disabled = true;
     form.classList.add("hidden");
+    toggle.setAttribute("aria-expanded", "false");
     return;
   }
   toggle.disabled = false;
@@ -463,22 +615,23 @@ function updateAuthUi() {
     $("#session-note").textContent = "Acesso autenticado";
     toggle.textContent = "Sair";
     form.classList.add("hidden");
+    toggle.setAttribute("aria-expanded", "false");
   } else {
     $("#session-label").textContent = "Modo atual";
-    $("#session-mode").textContent = "Demonstracao";
-    $("#session-note").textContent = "Entre para carregar dados do Supabase";
+    $("#session-mode").textContent = "Demonstração";
+    $("#session-note").textContent = "Dados fictícios";
     toggle.textContent = "Entrar";
   }
 }
 
 function updateAuthFormMode() {
   const signingUp = authMode === "signup";
-  $("#auth-title").textContent = signingUp ? "Criar acesso profissional" : "Acessar o PTI";
+  $("#auth-title").textContent = signingUp ? "Criar acesso profissional" : "Acessar o CareFlow";
   $("#auth-description").textContent = signingUp
-    ? "O cadastro pode exigir confirmacao por e-mail."
+    ? "O cadastro pode exigir confirmação por e-mail."
     : "Use seu e-mail institucional.";
   $("#auth-submit").textContent = signingUp ? "Criar conta" : "Entrar";
-  $("#auth-mode-toggle").textContent = signingUp ? "Ja tenho uma conta" : "Criar uma conta";
+  $("#auth-mode-toggle").textContent = signingUp ? "Já tenho uma conta" : "Criar uma conta";
   $("#auth-password").autocomplete = signingUp ? "new-password" : "current-password";
   $$(".signup-only").forEach((field) => field.classList.toggle("hidden", !signingUp));
   $("#auth-name").required = signingUp;
@@ -486,32 +639,41 @@ function updateAuthFormMode() {
 
 async function loadPatientsFromSupabase() {
   if (!supabaseClient || !session) return;
-  const { data, error } = await supabaseClient
-    .from("patients")
-    .select("id, full_name, age, bed, main_diagnosis, unit:units(name,type), plan:therapeutic_plans(id,status,start_date)")
-    .eq("active", true)
-    .order("full_name");
-
-  if (error) return showToast("Nao foi possivel carregar pacientes: " + error.message);
+  const requestSession = session;
+  const { data, error } = await supabaseClient.rpc("pti_list_patients");
+  if (session !== requestSession) return;
+  if (error) {
+    patients = [];
+    goals = [];
+    currentPatient = null;
+    renderPriorities();
+    renderPatients();
+    renderPatientSummary();
+    renderGoals();
+    renderHandoff();
+    await loadDischargeForCurrentPatient();
+    return showToast("Não foi possível carregar pacientes: " + error.message);
+  }
   patients = (data || []).map(normalizePatient);
-  if (patients[0]) currentPatient = patients[0];
+  currentPatient = patients[0] || null;
   renderPriorities();
   renderPatients();
   renderPatientSummary();
   renderHandoff();
-  await loadGoalsForCurrentPatient();
+  await Promise.all([loadGoalsForCurrentPatient(), loadDischargeForCurrentPatient()]);
   showToast("Dados carregados do Supabase.");
 }
 
 async function loadGoalsForCurrentPatient() {
-  if (!supabaseClient || !session || !currentPatient?.planId) return;
-  const { data, error } = await supabaseClient
-    .from("therapeutic_goals")
-    .select("id, goal, due_date, status, justification")
-    .eq("plan_id", currentPatient.planId)
-    .order("due_date");
-
-  if (error) return showToast("Nao foi possivel carregar metas: " + error.message);
+  if (!supabaseClient || !session) return;
+  goals = [];
+  renderGoals();
+  if (!currentPatient?.planId) return;
+  const requestSession = session;
+  const planId = currentPatient.planId;
+  const { data, error } = await supabaseClient.rpc("pti_list_goals", { p_plan_id: planId });
+  if (session !== requestSession || currentPatient?.planId !== planId) return;
+  if (error) return showToast("Não foi possível carregar metas: " + error.message);
   goals = (data || []).map(normalizeGoal);
   renderGoals();
 }
@@ -523,10 +685,10 @@ async function saveNewGoalToSupabase() {
   }
   const { error } = await supabaseClient.from("therapeutic_goals").insert({
     plan_id: currentPatient.planId,
-    goal: "Nova meta terapeutica verificavel",
+    goal: "Nova meta terapêutica verificável",
     status: "pendente"
   });
-  if (error) return showToast("Meta local criada, mas nao foi salva no Supabase: " + error.message);
+  if (error) return showToast("Meta local criada, mas não foi salva no Supabase: " + error.message);
   await loadGoalsForCurrentPatient();
   showToast("Nova meta salva no Supabase.");
 }
@@ -564,7 +726,7 @@ async function loadProfilesFromSupabase() {
     .order("status")
     .order("full_name");
 
-  if (error) return showToast("Nao foi possivel carregar profissionais: " + error.message);
+  if (error) return showToast("Não foi possível carregar profissionais: " + error.message);
   profiles = (data || []).map(normalizeProfile);
   const me = profiles.find((profile) => profile.id === session.user.id);
   isAdmin = Boolean(
@@ -583,19 +745,33 @@ async function approveProfile(id, unitId) {
     .update({ status: "aprovado", unit_id: unitId, updated_at: new Date().toISOString() })
     .eq("id", id);
 
-  if (error) return showToast("Nao foi possivel aprovar: " + error.message);
-  showToast("Perfil aprovado e unidade atribuida.");
+  if (error) return showToast("Não foi possível aprovar: " + error.message);
+  showToast("Perfil aprovado e unidade atribuída.");
   await loadProfilesFromSupabase();
 }
 
 function bindAuthEvents() {
+  const closeForm = () => {
+    $("#auth-form").classList.add("hidden");
+    $("#auth-toggle").setAttribute("aria-expanded", "false");
+  };
   $("#auth-toggle").addEventListener("click", async () => {
-    if (!supabaseClient) return showToast("Cliente Supabase nao carregado.");
+    if (!supabaseClient) return showToast("Cliente Supabase não carregado.");
     if (session) {
       await supabaseClient.auth.signOut();
       return;
     }
     $("#auth-form").classList.toggle("hidden");
+    const open = !$("#auth-form").classList.contains("hidden");
+    $("#auth-toggle").setAttribute("aria-expanded", String(open));
+    if (open) $(authMode === "signup" ? "#auth-name" : "#auth-email").focus();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !$("#auth-form").classList.contains("hidden")) {
+      closeForm();
+      $("#auth-toggle").focus();
+    }
   });
 
   $("#auth-mode-toggle").addEventListener("click", () => {
@@ -615,20 +791,20 @@ function bindAuthEvents() {
         password,
         options: { data: { full_name: fullName, category } }
       });
-      if (error) return showToast("Nao foi possivel criar a conta: " + error.message);
+      if (error) return showToast("Não foi possível criar a conta: " + error.message);
       $("#auth-password").value = "";
       if (!data.session) {
         showToast("Conta criada. Confirme o e-mail para entrar.");
         return;
       }
-      $("#auth-form").classList.add("hidden");
+      closeForm();
       showToast("Conta criada e acesso realizado.");
       return;
     }
 
     const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-    if (error) return showToast("Nao foi possivel entrar: " + error.message);
-    $("#auth-form").classList.add("hidden");
+    if (error) return showToast("Não foi possível entrar: " + error.message);
+    closeForm();
     $("#auth-password").value = "";
     showToast("Acesso realizado.");
   });
@@ -639,37 +815,52 @@ function bindEvents() {
   $$("[data-view-target]").forEach((item) => item.addEventListener("click", () => setView(item.dataset.viewTarget)));
   $$(".segment").forEach((item) => {
     item.addEventListener("click", () => {
-      $$(".segment").forEach((segment) => segment.classList.remove("active"));
+      $$(".segment").forEach((segment) => {
+        segment.classList.remove("active");
+        segment.setAttribute("aria-pressed", "false");
+      });
       item.classList.add("active");
+      item.setAttribute("aria-pressed", "true");
       currentUnit = item.dataset.unit;
       renderPatients();
     });
   });
   $$(".tab").forEach((tab) => {
     tab.addEventListener("click", () => {
-      $$(".tab").forEach((item) => item.classList.remove("active"));
+      $$(".tab").forEach((item) => {
+        item.classList.remove("active");
+        item.setAttribute("aria-pressed", "false");
+      });
       $$(".tab-panel").forEach((item) => item.classList.remove("active"));
       tab.classList.add("active");
+      tab.setAttribute("aria-pressed", "true");
       $(`#${tab.dataset.tab}`).classList.add("active");
     });
   });
   $("#search-input").addEventListener("input", renderPatients);
   $("#sort-risk").addEventListener("click", () => {
     sortedByRisk = !sortedByRisk;
+    $("#sort-risk").setAttribute("aria-pressed", String(sortedByRisk));
     $("#sort-risk").textContent = sortedByRisk ? "Ordem original" : "Ordenar por risco";
     renderPatients();
   });
   $("#add-goal").addEventListener("click", async () => {
     goals.unshift({
-      title: "Nova meta terapeutica verificavel",
+      title: "Nova meta terapêutica verificável",
       owner: "Equipe multiprofissional",
       due: "2026-07-14",
       status: "Pendente",
-      detail: "Defina responsavel, prazo e criterio de acompanhamento."
+      detail: "Defina responsável, prazo e critério de acompanhamento."
     });
     renderGoals();
     await saveNewGoalToSupabase();
   });
+  $("#discharge-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    await saveDischargePlan();
+  });
+  $("#reload-discharge").addEventListener("click", loadDischargeForCurrentPatient);
+  $("#discharge-form").addEventListener("input", () => setDischargeStatus("Alterações não salvas."));
   $("#new-plan-btn").addEventListener("click", () => {
     setView("plan");
     showToast("Modelo de novo PTI aberto para preenchimento.");
@@ -681,12 +872,12 @@ function bindEvents() {
         .update({
           patient_family_communicated: true,
           patient_family_communicated_at: new Date().toISOString(),
-          patient_family_communication_note: "Ciencia registrada pelo app."
+          patient_family_communication_note: "Ciência registrada pelo app."
         })
         .eq("id", currentPatient.planId);
-      if (error) return showToast("Nao foi possivel registrar ciencia: " + error.message);
+      if (error) return showToast("Não foi possível registrar ciência: " + error.message);
     }
-    showToast("Ciencia do paciente/familia registrada com data e responsavel.");
+    showToast("Ciência do paciente/família registrada com data e responsável.");
   });
   bindAuthEvents();
 }
@@ -696,7 +887,7 @@ async function initSupabase() {
   if (!supabaseClient) return;
 
   const { data, error } = await supabaseClient.auth.getSession();
-  if (error) showToast("Nao foi possivel verificar sessao: " + error.message);
+  if (error) showToast("Não foi possível verificar sessao: " + error.message);
   session = data?.session || null;
   updateAuthUi();
   if (session) {
@@ -704,12 +895,17 @@ async function initSupabase() {
     await loadProfilesFromSupabase();
   }
 
-  supabaseClient.auth.onAuthStateChange(async (_event, nextSession) => {
+  supabaseClient.auth.onAuthStateChange((_event, nextSession) => {
     session = nextSession;
     updateAuthUi();
     if (session) {
-      await loadPatientsFromSupabase();
-      await loadProfilesFromSupabase();
+      // Leave the auth callback before making requests that acquire the auth lock.
+      window.setTimeout(async () => {
+        if (session !== nextSession) return;
+        await loadPatientsFromSupabase();
+        if (session !== nextSession) return;
+        await loadProfilesFromSupabase();
+      }, 0);
     } else {
       patients = [...demoPatients];
       goals = [...demoGoals];
@@ -723,6 +919,7 @@ async function initSupabase() {
       renderGoals();
       renderHandoff();
       renderUsers();
+      loadDischargeForCurrentPatient();
     }
   });
 }
@@ -736,6 +933,7 @@ renderIcu();
 renderSignatures();
 renderHandoff();
 renderUsers();
+loadDischargeForCurrentPatient();
 bindEvents();
 updateAuthFormMode();
 initSupabase();

@@ -1,15 +1,34 @@
-node_modules
-dist
+# Dependencias e builds
+node_modules/
+dist/
+build/
+.vite/
+coverage/
+.netlify/
+
+# Copia de deploy do Netlify (mantida fora do repositorio)
+CareFlow-Netlify/
 
 # Segredos / config do Supabase (nao versionar)
 .env
 .env.local
 .env.*.local
+.env.*
+!.env.example
 supabase-config.js
 
 # CLI local do Supabase
-supabase/.temp
+supabase/.temp/
+supabase/.branches/
 
-# Arquivos de sistema
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Arquivos de sistema e editor
 .DS_Store
 Thumbs.db
+desktop.ini
+.vscode/
+.idea/

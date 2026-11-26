@@ -87,6 +87,9 @@ Ordem recomendada das migracoes:
 3. `202608240001_admin_profile_approval.sql`
 4. `202608240002_rls_require_approved.sql`
 5. `202608260001_unit_segregation.sql`
+6. `20260913200947_clinical_audit.sql`
+7. `20260929184150_audited_discharge_plan_read.sql`
+8. `20261126220029_revoke_public_internal_functions.sql`
 
 ## 5. Pegar as credenciais publicas
 
