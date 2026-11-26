@@ -1,0 +1,15 @@
+node_modules
+dist
+
+# Segredos / config do Supabase (nao versionar)
+.env
+.env.local
+.env.*.local
+supabase-config.js
+
+# CLI local do Supabase
+supabase/.temp
+
+# Arquivos de sistema
+.DS_Store
+Thumbs.db
